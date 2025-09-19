@@ -1,0 +1,80 @@
+# Train Traffic Control Model Configuration (2025)
+
+model:
+  name: "TrainTrafficTransformer"
+  architecture: "transformer"
+  
+  # Model dimensions
+  input_dim: 64
+  d_model: 512
+  nhead: 16
+  num_layers: 8
+  dim_feedforward: 2048
+  dropout: 0.1
+  
+  # Domain-specific parameters
+  num_stations: 8
+  num_tracks: 6
+  num_priorities: 5
+  sequence_length: 10
+
+training:
+  # Optimizer settings
+  learning_rate: 1e-4
+  weight_decay: 1e-5
+  optimizer: "AdamW"
+  
+  # Training parameters
+  batch_size: 32
+  epochs: 50
+  patience: 15
+  
+  # Data splits
+  train_split: 0.7
+  val_split: 0.1
+  test_split: 0.2
+  
+  # Loss weights
+  collision_weight: 2.0
+  delay_weight: 1.0
+  track_weight: 1.0
+
+data:
+  # Data paths
+  train_data: "data/train_traffic_dataset.csv"
+  synthetic_data_dir: "data/"
+  
+  # Preprocessing
+  normalize_features: true
+  handle_missing: "forward_fill"
+  
+  # Feature engineering
+  create_time_features: true
+  create_congestion_features: true
+  create_priority_features: true
+
+inference:
+  # API settings
+  host: "0.0.0.0"
+  port: 8000
+  
+  # Risk thresholds
+  collision_risk_threshold: 0.7
+  delay_threshold: 15  # minutes
+  
+  # Monitoring
+  monitoring_interval: 30  # seconds
+  max_active_trains: 1000
+
+system:
+  # Hardware
+  device: "auto"  # auto, cuda, cpu
+  num_workers: 4
+  
+  # Logging
+  log_level: "INFO"
+  log_file: "logs/system.log"
+  
+  # Model artifacts
+  model_save_dir: "models/"
+  checkpoint_interval: 10  # epochs
